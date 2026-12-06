@@ -13,6 +13,7 @@ data class AppSettings(
     val forwardingEnabled: Boolean,
     val filterMode: FilterMode,
     val filterPackages: Set<String>,
+    val filterKeywords: Set<String>,
     val authMode: AuthMode,
     val bearerToken: String,
     val customHeadersRaw: String,
@@ -41,6 +42,11 @@ class SettingsStore(context: Context) {
     var filterPackages: Set<String>
         get() = parsePackages(prefs.getString(KEY_FILTER_PACKAGES, "") ?: "")
         set(value) = prefs.edit { putString(KEY_FILTER_PACKAGES, value.joinToString(",")) }
+
+    // 제목이나 본문에 이 단어 중 하나가 들어 있는 알림만 보냄. 비어 있으면 단어로 거르지 않음.
+    var filterKeywords: Set<String>
+        get() = parsePackages(prefs.getString(KEY_FILTER_KEYWORDS, DEFAULT_FILTER_KEYWORDS) ?: "")
+        set(value) = prefs.edit { putString(KEY_FILTER_KEYWORDS, value.joinToString(",")) }
 
     var authMode: AuthMode
         get() = AuthMode.valueOf(prefs.getString(KEY_AUTH_MODE, AuthMode.NONE.name)!!)
@@ -81,6 +87,7 @@ class SettingsStore(context: Context) {
             forwardingEnabled = forwardingEnabled,
             filterMode = filterMode,
             filterPackages = filterPackages,
+            filterKeywords = filterKeywords,
             authMode = authMode,
             bearerToken = bearerToken,
             customHeadersRaw = customHeadersRaw,
@@ -128,6 +135,8 @@ class SettingsStore(context: Context) {
         private const val KEY_FORWARDING_ENABLED = "forwarding_enabled"
         private const val KEY_FILTER_MODE = "filter_mode"
         private const val KEY_FILTER_PACKAGES = "filter_packages"
+        private const val KEY_FILTER_KEYWORDS = "filter_keywords"
+        private const val DEFAULT_FILTER_KEYWORDS = "NH투자증권"
         private const val KEY_AUTH_MODE = "auth_mode"
         private const val KEY_BEARER_TOKEN = "bearer_token"
         private const val KEY_CUSTOM_HEADERS_RAW = "custom_headers_raw"

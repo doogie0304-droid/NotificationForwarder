@@ -46,7 +46,8 @@ class AppNotificationListenerService : NotificationListenerService() {
                 packageName = item.packageName,
                 appName = resolveAppName(item.packageName),
                 title = title,
-                text = text,
+                // 긴 알림은 EXTRA_TEXT가 잘릴 수 있어, 펼친 전문(BIG_TEXT)이 있으면 그것을 보냄
+                text = if (bigText.isNotBlank()) bigText else text,
                 postedAt = item.postTime,
                 notificationKey = item.key
             )

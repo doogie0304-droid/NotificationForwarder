@@ -87,6 +87,7 @@ private data class UiSettings(
     val forwardingEnabled: Boolean,
     val filterMode: FilterMode,
     val filterPackagesRaw: String,
+    val filterKeywordsRaw: String,
     val authMode: AuthMode,
     val bearerToken: String,
     val customHeadersRaw: String,
@@ -103,6 +104,7 @@ private fun AppSettings.toUiSettings(): UiSettings {
         forwardingEnabled = forwardingEnabled,
         filterMode = filterMode,
         filterPackagesRaw = filterPackages.joinToString("\n"),
+        filterKeywordsRaw = filterKeywords.joinToString("\n"),
         authMode = authMode,
         bearerToken = bearerToken,
         customHeadersRaw = customHeadersRaw,
@@ -495,6 +497,15 @@ private fun FilterScreen(
                     )
 
                     OutlinedTextField(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(100.dp),
+                        value = uiSettings.filterKeywordsRaw,
+                        onValueChange = { onSettingsChange(uiSettings.copy(filterKeywordsRaw = it)) },
+                        label = { Text("Keywords in title/text (empty = all)") }
+                    )
+
+                    OutlinedTextField(
                         modifier = Modifier.fillMaxWidth(),
                         value = uiSettings.maxRetriesRaw,
                         onValueChange = {
@@ -678,6 +689,7 @@ private fun saveSettings(settingsStore: SettingsStore, uiSettings: UiSettings) {
     settingsStore.forwardingEnabled = uiSettings.forwardingEnabled
     settingsStore.filterMode = uiSettings.filterMode
     settingsStore.filterPackages = SettingsStore.parsePackages(uiSettings.filterPackagesRaw)
+    settingsStore.filterKeywords = SettingsStore.parsePackages(uiSettings.filterKeywordsRaw)
     settingsStore.authMode = uiSettings.authMode
     settingsStore.bearerToken = uiSettings.bearerToken
     settingsStore.customHeadersRaw = uiSettings.customHeadersRaw

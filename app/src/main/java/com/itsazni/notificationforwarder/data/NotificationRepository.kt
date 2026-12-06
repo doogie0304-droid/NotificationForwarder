@@ -24,6 +24,10 @@ class NotificationRepository(private val context: Context) {
             return
         }
 
+        if (!allowKeyword(title, text)) {
+            return
+        }
+
         val now = System.currentTimeMillis()
         val item = QueueItem(
             packageName = packageName,
@@ -81,6 +85,12 @@ class NotificationRepository(private val context: Context) {
         val exponential = base * (1L shl (attemptCount.coerceAtMost(6)))
         val jitter = (0..4_000).random().toLong()
         return exponential + jitter
+    }
+
+    private fun allowKeyword(title: String, text: String): Boolean {
+        val keywords = settingsStore.filterKeywords
+        if (keywords.isEmpty()) return true
+        return keywords.any { title.contains(it) || text.contains(it) }
     }
 
     private fun allowPackage(packageName: String): Boolean {
